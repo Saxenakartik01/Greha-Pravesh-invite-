@@ -1,0 +1,192 @@
+@import "tailwindcss";
+@source not "../dist";
+@source not "../media-backup";
+
+@theme {
+  --font-display: "Baloo 2", "Mukta", ui-sans-serif, system-ui, sans-serif;
+  --font-hi: "Mukta", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-en: "Cormorant Garamond", Georgia, serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+
+  body {
+    margin: 0;
+    background-color: #f2e9d7;
+    color: #4a3316;
+    font-family: var(--font-hi);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button {
+    font-family: inherit;
+  }
+}
+
+/* Stable viewport height: uses 100svh (small viewport height, invariant to
+   mobile Chrome address-bar show/hide) with a 100vh fallback. */
+.min-h-stable {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.h-stable {
+  height: 100vh;
+  height: 100svh;
+}
+
+/* Every phone card is its own container so all inner type can be sized in cqw,
+   which keeps the seven mockups pixel-proportional at any viewport width. */
+.ph {
+  container-type: inline-size;
+}
+
+.parchment {
+  background-color: #f7efdc;
+  background-image: url("./assets/images/shagun-bg.jpg");
+  background-image: image-set(
+    url("./assets/images/shagun-bg.avif") type("image/avif"),
+    url("./assets/images/shagun-bg.webp") type("image/webp"),
+    url("./assets/images/shagun-bg.jpg") type("image/jpeg")
+  );
+  background-size: cover;
+  background-position: center;
+}
+
+.txt-sh {
+  text-shadow:
+    0 0.25cqw 0.7cqw rgba(46, 23, 5, 0.8),
+    0 0 2.4cqw rgba(46, 23, 5, 0.55);
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: riseIn 0.75s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+
+@keyframes diyaFlicker {
+  0%, 100% {
+    transform: translate(-50%, -55%) rotate(-1.5deg) scaleX(0.98) scaleY(1);
+  }
+  20% {
+    transform: translate(-50%, -55%) rotate(2deg) scaleX(1.04) scaleY(1.06);
+  }
+  42% {
+    transform: translate(-50%, -55%) rotate(-2.5deg) scaleX(0.95) scaleY(0.94);
+  }
+  65% {
+    transform: translate(-50%, -55%) rotate(1.8deg) scaleX(1.02) scaleY(1.08);
+  }
+  84% {
+    transform: translate(-50%, -55%) rotate(-1deg) scaleX(0.97) scaleY(0.98);
+  }
+}
+
+@keyframes diyaCore {
+  0%, 100% {
+    transform: translateX(-50%) scaleX(1) scaleY(1);
+    opacity: 0.94;
+  }
+  35% {
+    transform: translateX(-50%) scaleX(0.92) scaleY(1.07);
+    opacity: 1;
+  }
+  70% {
+    transform: translateX(-50%) scaleX(1.06) scaleY(0.95);
+    opacity: 0.9;
+  }
+}
+
+@keyframes diyaGlow {
+  0%, 100% {
+    transform: translate(-50%, -65%) scale(0.96);
+    opacity: 0.68;
+  }
+  50% {
+    transform: translate(-50%, -65%) scale(1.1);
+    opacity: 0.92;
+  }
+}
+
+.diya-flame {
+  animation: diyaFlicker var(--dur, 2.2s) ease-in-out var(--delay, 0s) infinite;
+  transform-origin: 50% 85%;
+  will-change: transform;
+}
+
+.diya-core {
+  animation: diyaCore calc(var(--dur, 2.2s) * 0.72) ease-in-out var(--delay, 0s) infinite;
+  transform-origin: 50% 85%;
+  will-change: transform, opacity;
+}
+
+.diya-glow {
+  animation: diyaGlow calc(var(--dur, 2.2s) * 1.15) ease-in-out var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translate3d(0, -4vh, 0) rotate(var(--r0, 0deg)) scale(0.9);
+    opacity: 0.9;
+  }
+  4% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(var(--drift, 18px), 115vh, 0) rotate(var(--r1, 220deg)) scale(1);
+    opacity: 0;
+  }
+}
+
+.petal-fall {
+  animation: petalFall var(--dur, 6s) cubic-bezier(0.3, 0.1, 0.3, 1) var(--delay, 0s) both;
+  will-change: transform, opacity;
+}
+
+@keyframes bellSway {
+  0%, 100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+
+.bell-sway {
+  animation: bellSway 4.5s ease-in-out var(--delay, 0s) infinite;
+  transform-origin: 50% 0%;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .diya-flame,
+  .diya-core,
+  .diya-glow,
+  .petal-fall,
+  .bell-sway {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}
