@@ -49,11 +49,6 @@
 .parchment {
   background-color: #f7efdc;
   background-image: url("./assets/images/shagun-bg.jpg");
-  background-image: image-set(
-    url("./assets/images/shagun-bg.avif") type("image/avif"),
-    url("./assets/images/shagun-bg.webp") type("image/webp"),
-    url("./assets/images/shagun-bg.jpg") type("image/jpeg")
-  );
   background-size: cover;
   background-position: center;
 }
@@ -175,6 +170,13 @@
   animation: bellSway 4.5s ease-in-out var(--delay, 0s) infinite;
   transform-origin: 50% 0%;
   will-change: transform;
+}
+
+.animations-paused .bell-sway,
+.animations-paused .diya-flame,
+.animations-paused .diya-core,
+.animations-paused .diya-glow {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {

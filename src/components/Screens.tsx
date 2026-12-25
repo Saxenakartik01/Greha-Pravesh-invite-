@@ -1,36 +1,19 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import introDoorVideo from "../assets/videos/intro-door.mp4";
-import heroGaneshaAvif from "../assets/images/hero-ganesha.avif";
-import heroGaneshaWebp from "../assets/images/hero-ganesha.webp";
+import introDoorPoster from "../assets/images/intro-door-poster.jpg";
 import heroGaneshaImg from "../assets/images/hero-ganesha.jpg";
-import shagunFrameAvif from "../assets/images/shagun-frame.avif";
-import shagunFrameWebp from "../assets/images/shagun-frame.webp";
 import shagunFrameImg from "../assets/images/shagun-frame.png";
-import hangingBellAvif from "../assets/images/hanging-bell.avif";
-import hangingBellWebp from "../assets/images/hanging-bell.webp";
 import hangingBellImg from "../assets/images/hanging-bell.png";
-import lotusPetalAvif from "../assets/images/lotus-petal.avif";
-import lotusPetalWebp from "../assets/images/lotus-petal.webp";
 import lotusPetalImg from "../assets/images/lotus-petal.png";
-import kalashAvif from "../assets/images/kalash.avif";
-import kalashWebp from "../assets/images/kalash.webp";
 import kalashImg from "../assets/images/kalash.jpg";
 import kalashVideo from "../assets/videos/kalash-stapna.mp4";
-import yantraAvif from "../assets/images/yantra.avif";
-import yantraWebp from "../assets/images/yantra.webp";
 import yantraImg from "../assets/images/yantra.jpg";
 import vastuVideo from "../assets/videos/vastu.mp4";
-import havanAvif from "../assets/images/havan.avif";
-import havanWebp from "../assets/images/havan.webp";
 import havanImg from "../assets/images/havan.jpg";
 import havanVideo from "../assets/videos/pavitra-agni.mp4";
-import dinnerAvif from "../assets/images/dinner.avif";
-import dinnerWebp from "../assets/images/dinner.webp";
 import dinnerImg from "../assets/images/dinner.jpg";
 import dinnerVideo from "../assets/videos/bhooj.mp4";
-import floralStripAvif from "../assets/images/floral-strip.avif";
-import floralStripWebp from "../assets/images/floral-strip.webp";
 import floralStrip from "../assets/images/floral-strip.jpg";
 import {
   Flourish,
@@ -48,9 +31,7 @@ const MASK_STRIP =
   "linear-gradient(to top, #000 65%, rgba(0,0,0,0) 100%)";
 
 type PictureSources = {
-  avif: string;
-  webp: string;
-  fallback: string;
+  src: string;
   width: number;
   height: number;
 };
@@ -71,84 +52,62 @@ function PictureImg({
   ariaHidden?: boolean;
 }) {
   return (
-    <picture className="contents">
-      <source srcSet={sources.avif} type="image/avif" />
-      <source srcSet={sources.webp} type="image/webp" />
-      <img
-        src={sources.fallback}
-        alt={alt}
-        width={sources.width}
-        height={sources.height}
-        loading={lazy ? "lazy" : "eager"}
-        decoding="async"
-        aria-hidden={ariaHidden}
-        style={style}
-        className={className}
-      />
-    </picture>
+    <img
+      src={sources.src}
+      alt={alt}
+      width={sources.width}
+      height={sources.height}
+      loading={lazy ? "lazy" : "eager"}
+      decoding="async"
+      aria-hidden={ariaHidden}
+      style={style}
+      className={className}
+    />
   );
 }
 
 const IMG_HERO: PictureSources = {
-  avif: heroGaneshaAvif,
-  webp: heroGaneshaWebp,
-  fallback: heroGaneshaImg,
+  src: heroGaneshaImg,
   width: 942,
   height: 1670,
 };
 const IMG_SHAGUN_FRAME: PictureSources = {
-  avif: shagunFrameAvif,
-  webp: shagunFrameWebp,
-  fallback: shagunFrameImg,
+  src: shagunFrameImg,
   width: 1130,
   height: 1017,
 };
 const IMG_BELL: PictureSources = {
-  avif: hangingBellAvif,
-  webp: hangingBellWebp,
-  fallback: hangingBellImg,
+  src: hangingBellImg,
   width: 1010,
   height: 1536,
 };
 const IMG_PETAL: PictureSources = {
-  avif: lotusPetalAvif,
-  webp: lotusPetalWebp,
-  fallback: lotusPetalImg,
+  src: lotusPetalImg,
   width: 611,
   height: 326,
 };
 const IMG_FLORAL: PictureSources = {
-  avif: floralStripAvif,
-  webp: floralStripWebp,
-  fallback: floralStrip,
+  src: floralStrip,
   width: 1600,
   height: 900,
 };
 const IMG_KALASH: PictureSources = {
-  avif: kalashAvif,
-  webp: kalashWebp,
-  fallback: kalashImg,
+  src: kalashImg,
   width: 1125,
   height: 980,
 };
 const IMG_YANTRA: PictureSources = {
-  avif: yantraAvif,
-  webp: yantraWebp,
-  fallback: yantraImg,
+  src: yantraImg,
   width: 1125,
   height: 1060,
 };
 const IMG_HAVAN: PictureSources = {
-  avif: havanAvif,
-  webp: havanWebp,
-  fallback: havanImg,
+  src: havanImg,
   width: 1672,
   height: 941,
 };
 const IMG_DINNER: PictureSources = {
-  avif: dinnerAvif,
-  webp: dinnerWebp,
-  fallback: dinnerImg,
+  src: dinnerImg,
   width: 1672,
   height: 941,
 };
@@ -206,15 +165,21 @@ function HangingBells({
   zClass = "z-30",
   edge = "4%",
   sizeClass = "w-[27cqw]",
+  hidden = false,
 }: {
   zClass?: string;
   edge?: string;
   sizeClass?: string;
+  hidden?: boolean;
 }) {
   const ring = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     playTempleBell();
   };
+
+  const visibilityClass = hidden
+    ? "pointer-events-none opacity-0"
+    : "pointer-events-auto opacity-100";
 
   return (
     <>
@@ -222,8 +187,10 @@ function HangingBells({
         type="button"
         onClick={ring}
         aria-label="घंटी बजाएं"
+        aria-hidden={hidden}
+        tabIndex={hidden ? -1 : undefined}
         style={{ left: edge, "--delay": "0s" } as CSSProperties}
-        className={`bell-sway pointer-events-auto absolute top-0 ${zClass} ${sizeClass} cursor-pointer bg-transparent p-0 drop-shadow-[0_0.8cqw_1.2cqw_rgba(48,20,5,.45)] focus-visible:outline focus-visible:outline-[0.4cqw] focus-visible:outline-[#fff6dd]`}
+        className={`bell-sway absolute top-0 ${zClass} ${sizeClass} cursor-pointer bg-transparent p-0 drop-shadow-[0_0.8cqw_1.2cqw_rgba(48,20,5,.45)] transition-opacity duration-500 ease-out focus-visible:outline focus-visible:outline-[0.4cqw] focus-visible:outline-[#fff6dd] ${visibilityClass}`}
       >
         <PictureImg sources={IMG_BELL} className="pointer-events-none block h-auto w-full" />
       </button>
@@ -231,8 +198,10 @@ function HangingBells({
         type="button"
         onClick={ring}
         aria-label="घंटी बजाएं"
+        aria-hidden={hidden}
+        tabIndex={hidden ? -1 : undefined}
         style={{ right: edge, "--delay": "-2.25s" } as CSSProperties}
-        className={`bell-sway pointer-events-auto absolute top-0 ${zClass} ${sizeClass} cursor-pointer bg-transparent p-0 drop-shadow-[0_0.8cqw_1.2cqw_rgba(48,20,5,.45)] focus-visible:outline focus-visible:outline-[0.4cqw] focus-visible:outline-[#fff6dd]`}
+        className={`bell-sway absolute top-0 ${zClass} ${sizeClass} cursor-pointer bg-transparent p-0 drop-shadow-[0_0.8cqw_1.2cqw_rgba(48,20,5,.45)] transition-opacity duration-500 ease-out focus-visible:outline focus-visible:outline-[0.4cqw] focus-visible:outline-[#fff6dd] ${visibilityClass}`}
       >
         <PictureImg sources={IMG_BELL} className="pointer-events-none block h-auto w-full" />
       </button>
@@ -281,9 +250,10 @@ export function Cover({
     <div className="relative w-full flex-1 overflow-hidden select-none bg-[#241105]">
       <video
         ref={videoRef}
+        poster={introDoorPoster}
         muted
         playsInline
-        preload="auto"
+        preload="metadata"
         disablePictureInPicture
         onEnded={() => onFinish?.()}
         style={{ transform: "translateZ(0)", willChange: "transform" }}
@@ -292,8 +262,8 @@ export function Cover({
         <source src={introDoorVideo} type="video/mp4" />
       </video>
 
-      {/* Left & right hanging temple bells */}
-      <HangingBells zClass="z-30" />
+      {/* Left & right hanging temple bells — disappear when video plays */}
+      <HangingBells zClass="z-30" hidden={opening} />
 
       {/* Top-right Skip button */}
       <button
@@ -459,15 +429,19 @@ const PETAL_PRESETS = Array.from({ length: 18 }, (_, i) => ({
 export function HeroShrine() {
   const boxRef = useRef<HTMLDivElement>(null);
   const nextShowerId = useRef(1);
+  const timersRef = useRef<Set<number>>(new Set());
   const [coverSize, setCoverSize] = useState<{ w: number; h: number } | null>(null);
   const [showers, setShowers] = useState<number[]>([]);
+  const [inView, setInView] = useState(true);
 
   const triggerShower = () => {
     const id = nextShowerId.current++;
     setShowers((prev) => [...prev, id]);
-    window.setTimeout(() => {
+    const tid = window.setTimeout(() => {
+      timersRef.current.delete(tid);
       setShowers((prev) => prev.filter((item) => item !== id));
     }, 10000);
+    timersRef.current.add(tid);
   };
 
   useEffect(() => {
@@ -489,14 +463,29 @@ export function HeroShrine() {
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
-    return () => ro.disconnect();
+
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.01 }
+    );
+    io.observe(el);
+
+    const timers = timersRef.current;
+    return () => {
+      ro.disconnect();
+      io.disconnect();
+      timers.forEach((tid) => window.clearTimeout(tid));
+      timers.clear();
+    };
   }, []);
 
   return (
     <div
       ref={boxRef}
       onClick={triggerShower}
-      className="relative flex-1 cursor-pointer overflow-hidden select-none"
+      className={`relative flex-1 cursor-pointer overflow-hidden select-none ${
+        inView ? "" : "animations-paused"
+      }`}
     >
       <PictureImg
         sources={IMG_HERO}
@@ -549,6 +538,8 @@ export function ShubhShagun({ onScratched }: { onScratched?: () => void }) {
   const lastPtRef = useRef<{ x: number; y: number } | null>(null);
   const strokeCountRef = useRef(0);
   const [revealed, setRevealed] = useState(false);
+  const revealedRef = useRef(false);
+  revealedRef.current = revealed;
 
   const fillUnscratched = () => {
     const canvas = canvasRef.current;
@@ -575,7 +566,7 @@ export function ShubhShagun({ onScratched }: { onScratched?: () => void }) {
   useEffect(() => {
     fillUnscratched();
     const onResize = () => {
-      if (!revealed) fillUnscratched();
+      if (!revealedRef.current) fillUnscratched();
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -763,7 +754,12 @@ function Ritual({
     const prevBodyOverflow = body.style.overflow;
     html.style.overflow = "hidden";
     body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setVideoOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
     return () => {
+      window.removeEventListener("keydown", onKeyDown);
       html.style.overflow = prevHtmlOverflow;
       body.style.overflow = prevBodyOverflow;
     };
@@ -889,7 +885,15 @@ function Feast() {
     const prevBody = body.style.overflow;
     html.style.overflow = "hidden";
     body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setRsvpOpen(false);
+        setVideoOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
     return () => {
+      window.removeEventListener("keydown", onKeyDown);
       html.style.overflow = prevHtml;
       body.style.overflow = prevBody;
     };

@@ -217,26 +217,12 @@ export default function Butterflies({
     let colWidth = container.clientWidth || 360;
     let docHeight = container.scrollHeight || window.innerHeight;
     let containerTop = container.getBoundingClientRect().top + window.scrollY;
-    let landingSpots: { x: number; y: number }[] = [];
 
     const measureTargets = () => {
       colWidth = container.clientWidth || 360;
       docHeight = container.scrollHeight || window.innerHeight;
       const cRect = container.getBoundingClientRect();
       containerTop = cRect.top + window.scrollY;
-
-      const nodes = container.querySelectorAll("h1, h2, p");
-      const spots: { x: number; y: number }[] = [];
-      nodes.forEach((node) => {
-        const r = node.getBoundingClientRect();
-        if (r.width > 40 && r.height > 10) {
-          spots.push({
-            x: Math.max(36, Math.min(colWidth - 36, r.left - cRect.left + r.width * (0.2 + Math.random() * 0.6))),
-            y: Math.max(40, r.top - cRect.top + r.height * 0.3),
-          });
-        }
-      });
-      landingSpots = spots;
     };
 
     measureTargets();
@@ -249,18 +235,50 @@ export default function Butterflies({
       return { minY, maxY: Math.max(minY + 80, maxY), vh };
     };
 
+    // Keep each butterfly strictly in the left or right corner/edge zone, never in the center
+    const getCornerXBounds = (idx: number) => {
+      const pad = 20;
+      const zoneWidth = Math.max(40, Math.min(84, colWidth * 0.19));
+      if (idx % 2 === 0) {
+        return { minX: pad, maxX: Math.max(pad + 16, zoneWidth) };
+      }
+      return {
+        minX: Math.min(colWidth - pad - 16, colWidth - zoneWidth),
+        maxX: colWidth - pad,
+      };
+    };
+
+    const pickCornerTarget = (idx: number, minY: number, maxY: number) => {
+      const { minX, maxX } = getCornerXBounds(idx);
+      const spanY = maxY - minY;
+      const cornerBand = Math.min(130, spanY * 0.28);
+      const useTopCorner = Math.random() < 0.5;
+      const targetY = useTopCorner
+        ? minY + Math.random() * cornerBand
+        : maxY - Math.random() * cornerBand;
+      return {
+        x: minX + Math.random() * Math.max(12, maxX - minX),
+        y: targetY,
+      };
+    };
+
     const initBounds = getVisibleBounds();
     const states: ButterflyState[] = BUTTERFLIES.map((spec, idx) => {
-      const startX = colWidth * (0.22 + idx * 0.28);
-      const startY = initBounds.minY + (initBounds.maxY - initBounds.minY) * (0.25 + idx * 0.22);
+      const { minX, maxX } = getCornerXBounds(idx);
+      const startX = idx % 2 === 0 ? minX + 10 : maxX - 10;
+      const startY =
+        idx % 2 === 0
+          ? initBounds.minY + 24
+          : initBounds.maxY - 24;
+      const initTarget = pickCornerTarget(idx, initBounds.minY, initBounds.maxY);
       return {
         x: startX,
         y: startY,
-        vx: (idx % 2 === 0 ? 1 : -1) * spec.baseSpeed * 0.7,
-        vy: -14 + idx * 10,
+        vx: (idx % 2 === 0 ? 1 : -1) * spec.baseSpeed * 0.5,
+        vy: idx % 2 === 0 ? 12 : -12,
         angle: idx % 2 === 0 ? 60 : -60,
-        targetX: colWidth * (0.75 - idx * 0.22),
-        targetY: startY + (idx === 1 ? -60 : 50),
+        targetX: initTarget.x,
+        targetY: initTarget.y,
         mode: "flying",
         modeTimer: 0,
         nextRestAt: 4 + idx * 2.5,
@@ -294,13 +312,15 @@ export default function Butterflies({
               st.modeTimer = 0;
               st.nextRestAt = 4.5 + Math.random() * 4;
             }
-            // Steer smoothly toward the newly visible section with lateral swoop
-            const sideBias = idx === 0 ? 0.22 : idx === 1 ? 0.78 : 0.5;
-            st.targetX = Math.max(32, Math.min(colWidth - 32, colWidth * sideBias + (Math.random() - 0.5) * 90));
+            // Steer smoothly toward the newly visible section's corner
+            const { minX, maxX } = getCornerXBounds(idx);
+            const spanY = maxY - minY;
+            const cornerBand = Math.min(130, spanY * 0.28);
+            st.targetX = minX + Math.random() * Math.max(12, maxX - minX);
             st.targetY =
               scrollDir > 0
-                ? minY + (maxY - minY) * (0.52 + Math.random() * 0.34)
-                : minY + (maxY - minY) * (0.14 + Math.random() * 0.34);
+                ? maxY - Math.random() * cornerBand
+                : minY + Math.random() * cornerBand;
           });
 
           if (scrollStopTimer !== null) window.clearTimeout(scrollStopTimer);
@@ -347,22 +367,18 @@ export default function Butterflies({
             st.mode = "flying";
             st.modeTimer = 0;
             st.nextRestAt = 5 + Math.random() * 5;
-            st.targetX = 36 + Math.random() * Math.max(40, colWidth - 72);
-            st.targetY = minY + Math.random() * (maxY - minY);
+            const next = pickCornerTarget(i, minY, maxY);
+            st.targetX = next.x;
+            st.targetY = next.y;
           }
         } else {
-          // Check if we should pick a nearby heading/paragraph to land on
-          if (!isScrolling && st.mode === "flying" && st.modeTimer >= st.nextRestAt && landingSpots.length > 0) {
-            const visibleSpots = landingSpots.filter((p) => p.y >= minY + 12 && p.y <= maxY - 12);
-            if (visibleSpots.length > 0) {
-              const pick = visibleSpots[Math.floor(Math.random() * visibleSpots.length)];
-              st.targetX = pick.x;
-              st.targetY = pick.y;
-              st.mode = "landing";
-              st.modeTimer = 0;
-            } else {
-              st.nextRestAt += 3;
-            }
+          // Pick a corner spot to land on periodically
+          if (!isScrolling && st.mode === "flying" && st.modeTimer >= st.nextRestAt) {
+            const pick = pickCornerTarget(i, minY, maxY);
+            st.targetX = pick.x;
+            st.targetY = pick.y;
+            st.mode = "landing";
+            st.modeTimer = 0;
           }
 
           // Periodic random waypoint refresh while flying freely
@@ -377,9 +393,10 @@ export default function Butterflies({
             st.vx = 0;
             st.vy = 0;
           } else {
-            if (st.mode === "flying" && (dist < 32 || st.targetY < minY - 40 || st.targetY > maxY + 40)) {
-              st.targetX = 32 + Math.random() * Math.max(40, colWidth - 64);
-              st.targetY = minY + Math.random() * (maxY - minY);
+            if (st.mode === "flying" && (dist < 28 || st.targetY < minY - 40 || st.targetY > maxY + 40)) {
+              const next = pickCornerTarget(i, minY, maxY);
+              st.targetX = next.x;
+              st.targetY = next.y;
             }
 
             // Smooth curved steering + organic sine wander
@@ -413,12 +430,13 @@ export default function Butterflies({
             st.x += st.vx * dt;
             st.y += st.vy * dt;
 
-            // Keep within horizontal column & smoothly inside document bounds
-            if (st.x < 22) {
-              st.x = 22;
+            // Keep strictly within assigned corner/edge zone & smoothly inside document bounds
+            const { minX, maxX } = getCornerXBounds(i);
+            if (st.x < minX) {
+              st.x = minX;
               st.vx = Math.abs(st.vx);
-            } else if (st.x > colWidth - 22) {
-              st.x = colWidth - 22;
+            } else if (st.x > maxX) {
+              st.x = maxX;
               st.vx = -Math.abs(st.vx);
             }
             if (st.y < 24) {
